@@ -101,10 +101,6 @@ class TestProductModel(unittest.TestCase):
         self.assertEqual(new_product.available, product.available)
         self.assertEqual(new_product.category, product.category)
 
-    #
-    # ADD YOUR TEST CASES HERE
-    #
-
     def test_read_a_product(self):
         """ It should Read a Product """
         # Create a Product object using the ProductFactory
@@ -156,3 +152,60 @@ class TestProductModel(unittest.TestCase):
         # Assert that the fetched product has the original id but updated description
         self.assertEqual(products[0].id, original_id)
         self.assertEqual(products[0].description, "Description Updated")
+
+    def test_delete_a_product(self):
+        """ It should Delete a Product """
+        # Create a Product object using the ProductFactory
+        product = ProductFactory()
+        # Self Note: Line below not compulsory, already in .create()
+        # but kept for uniformity
+        product.id = None
+        # and save it to the database
+        product.create()
+        # Assert that after creating a product and saving it to the database,
+        # there is only one product in the system
+        self.assertEqual(len(Product.all()), 1)
+        # Remove the product from the database
+        product.delete()
+        # Assert if the product has been successfully deleted from the database
+        self.assertEqual(len(Product.all()), 0)
+
+    def test_list_all_products(self):
+        """ It should List All Products """
+        # Retrieve all products from the database and assign them to the products variable
+        products = Product.all()
+        # Assert there are no products in the database at the beginning of the test case
+        self.assertEqual(len(products), 0)
+        # Create five products and save them to the database
+        for _ in range (5):
+            product = ProductFactory()
+            product.id = None
+            product.create()
+        # Fetching all products from the database again
+        products = Product.all()
+        # and assert the count is 5
+        self.assertEqual(len(products), 5)
+
+    def test_find_a_product_by_name(self):
+        """ It should Find a Product by Name """
+        # Create a batch of 5 Product objects using the ProductFactory
+        for _ in range (5):
+            product = ProductFactory()
+            product.id = None
+            # and save them to the database
+            product.create()
+        # Retrieve the name of the first product in the products list
+        products = Product.all()
+        first_product_name = products[0].name
+        # Count the number of occurrences of the product name in the list
+        manual_match = [
+            data.name for data in products if first_product_name == data.name
+        ]
+        manual_count = len(manual_match)
+        # Retrieve products from the database that have the specified name
+        auto_match = Product.find_by_name(first_product_name)
+        # Assert if the count of the found products matches the expected count
+        self.assertEqual(auto_match.count(), manual_count)
+        # Assert that each product's name matches the expected name
+        for found_data in auto_match:
+            self.assertEqual(found_data.name, first_product_name)
