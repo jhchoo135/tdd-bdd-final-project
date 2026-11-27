@@ -104,3 +104,55 @@ class TestProductModel(unittest.TestCase):
     #
     # ADD YOUR TEST CASES HERE
     #
+
+    def test_read_a_product(self):
+        """ It should Read a Product """
+        # Create a Product object using the ProductFactory
+        product = ProductFactory()
+        # Add a log message displaying the product for debugging errors
+        app.logger.debug(product)
+        # Set the ID of the product object to None
+        product.id = None
+        # and then create the product
+        product.create()
+        # Assert that the product ID is not None
+        self.assertIsNotNone(product.id)
+        # Fetch the product back from the database
+        found_product = Product.find(product.id)        
+        # Assert the properties of the found product are correct
+        self.assertEqual(found_product.id, product.id)
+        self.assertEqual(found_product.name, product.name)
+        self.assertEqual(found_product.description, product.description)
+        self.assertEqual(found_product.price, product.price)
+        self.assertEqual(found_product.available, product.available)
+        self.assertEqual(found_product.category, product.category)
+
+    def test_update_a_product(self):
+        """ It should Update a Product """
+        # Create a Product object using the ProductFactory
+        product = ProductFactory()
+        # Add a log message displaying the product for debugging errors
+        app.logger.debug(product)
+        # Set the ID of the product object to None
+        product.id = None
+        # and create the product
+        product.create()
+        # Log the product object again after it has been created to verify that 
+        # the product was created with the desired properties
+        app.logger.info(f"Created product: {product}") 
+        # Update the description property of the product object
+        product.description = "Description Updated"
+        original_id = product.id
+        product.update()
+        # Assert that that the id and description properties of the 
+        # product object have been updated correctly
+        self.assertEqual(product.id, original_id)
+        self.assertEqual(product.description, "Description Updated")
+        # Fetch all products from the database 
+        products = Product.all()
+        # to verify that after updating the product,
+        # there is only one product in the system
+        self.assertEqual(len(products), 1)
+        # Assert that the fetched product has the original id but updated description
+        self.assertEqual(products[0].id, original_id)
+        self.assertEqual(products[0].description, "Description Updated")
