@@ -20,7 +20,7 @@ Product Store Service with UI
 """
 from flask import jsonify, request, abort
 from flask import url_for  # noqa: F401 pylint: disable=unused-import
-from service.models import Product
+from service.models import Product, Category
 from service.common import status  # HTTP Status Codes
 from . import app
 
@@ -95,13 +95,29 @@ def create_products():
 ######################################################################
 @app.route("/products", methods=["GET"])
 def list_products():
-    """ Returns All Products """
-    app.logger.info("Request all products")
+    """ Returns a List of Products """
+    app.logger.info("Request list of products")
 
-    products = Product.all()
+    products = []
+    get_name_param = request.args.get("name")
+    get_cat_param = request.args.get("category")
+    get_avail_param = request.args.get("available")
+
+    if get_name_param:
+        products = Product.find_by_name(get_name_param)
+    elif get_cat_param:
+        category_value = getattr(Category, get_cat_param.upper())
+        products = Product.find_by_category(category_value)
+    elif get_avail_param:
+        available_value = get_avail_param.lower() in ["true", "yes", "1"]
+        products = Product.find_by_availability(available_value)
+    else:
+        products = Product.all()
+
     results = [data.serialize() for data in products]
     app.logger.info(f"Number of products in the list: {len(results)}")
     return results, status.HTTP_200_OK
+
 
 ######################################################################
 # R E A D   A   P R O D U C T
@@ -117,6 +133,7 @@ def get_products(product_id):
 
     app.logger.info(f"Returning: {product.name}")
     return product.serialize(), status.HTTP_200_OK
+
 
 ######################################################################
 # U P D A T E   A   P R O D U C T
@@ -134,10 +151,11 @@ def update_products(product_id):
     product.update()
     return product.serialize(), status.HTTP_200_OK
 
+
 ######################################################################
 # D E L E T E   A   P R O D U C T
 ######################################################################
-@app.route(f"/products/<product_id>", methods=["DELETE"])
+@app.route("/products/<product_id>", methods=["DELETE"])
 def delete_products(product_id):
     """ Delete a Product based on product_id """
     app.logger.info(f"Request to Delete a product with id {product_id}")

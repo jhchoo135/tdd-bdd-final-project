@@ -28,6 +28,7 @@ import os
 import logging
 from decimal import Decimal
 from unittest import TestCase
+from urllib.parse import quote_plus
 from service import app
 from service.common import status
 from service.models import db, init_db, Product
@@ -221,3 +222,48 @@ class TestProductRoutes(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.get_json()
         self.assertEqual(len(data), 5)
+
+    def test_list_by_name(self):
+        """ It should Get List By Name """
+        products = self._create_products(5)
+        test_name = products[0].name
+        name_count = len([
+            data.name for data in products if test_name == data.name
+        ])
+        response = self.client.get(f"{BASE_URL}?name={test_name}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), name_count)
+        for product in data:
+            self.assertEqual(product["name"], test_name)
+
+    def test_list_by_category(self):
+        """ It should Get List By Category """
+        products = self._create_products(10)
+        category = products[0].category
+        found = [
+            data.category for data in products if category == data.category
+        ]
+        found_count = len(found)
+        app.logger.debug(f"Matching product count by category: {found_count}, {found}")
+        response = self.client.get(f"{BASE_URL}?category={category.name}")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), found_count)
+        for product in data:
+            self.assertEqual(product["category"], category.name)
+
+    def test_list_by_availability(self):
+        """ It should Get List By Availability """
+        products = self._create_products(10)
+        available_products = [
+            data.available for data in products if data.available is True
+        ]
+        available_count = len(available_products)
+        app.logger.debug(f"Matching product count by availability: {available_count}, {available_products}")
+        response = self.client.get(f"{BASE_URL}?available=True")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.get_json()
+        self.assertEqual(len(data), available_count)
+        for product in data:
+            self.assertEqual(product["available"], True)
