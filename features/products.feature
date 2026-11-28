@@ -62,7 +62,7 @@ Scenario: Update a Product
     Then I should see the message "Success"
     And I should see "Big Mac" in the "Name" field
     And I should see "1/4 lb burger" in the "Description" field
-    When I change the "Description" to "1/2 lb burger"
+    When I change "Description" to "1/2 lb burger"
     And I press the "Update" button
     Then I should see the message "Success"
     When I copy the "Id" field
