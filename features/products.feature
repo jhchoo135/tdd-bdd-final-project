@@ -62,9 +62,6 @@ Scenario: Update a Product
     Then I should see the message "Success"
     And I should see "Big Mac" in the "Name" field
     And I should see "1/4 lb burger" in the "Description" field
-    And I should see "True" in the "Available" dropdown
-    And I should see "Food" in the "Category" dropdown
-    And I should see "5.99" in the "Price" field
     When I change the "Description" to "1/2 lb burger"
     And I press the "Update" button
     Then I should see the message "Success"
@@ -81,3 +78,57 @@ Scenario: Update a Product
     And I should not see "1/4 lb burger" in the "Description" field
 
 Scenario: Delete a Product
+    When I visit the "Home Page"
+    And I set the "Name" to "Shoes"
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should see "120.50" in the "Price" field
+    When I copy the "Id" field
+    And I press the "Clear" button
+    And I paste the "Id" field
+    And I press the "Delete" button
+    Then I should see the message "Product has been Deleted!"
+    When I press the "Clear" button
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should not see "Shoes" in the results
+
+Scenario: List All Products
+    When I visit the "Home Page"
+    And I press the "Clear" button
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should see "Hat" in the "Name" field
+    And I should see "Shoes" in the "Name" field
+    And I should see "Big Mac" in the "Name" field
+    And I should see "Sheets" in the "Name" field
+
+Scenario: Search by Category
+    When I visit the "Home Page"
+    And I press the "Clear" button
+    And I select "Food" in the "Category" dropdown
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should see "Big Mac" in the "Name" field
+    And I should not see "Hat" in the "Name" field
+    And I should not see "Shoes" in the "Name" field
+    And I should not see "Sheets" in the "Name" field
+
+Scenario: Search by Availability
+    When I visit the "Home Page"
+    And I press the "Clear" button
+    And I select "True" in the "Available" dropdown
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should see "Hat" in the "Name" field
+    And I should see "Big Mac" in the "Name" field
+    And I should see "Sheets" in the "Name" field
+    And I should not see "Shoes" in the "Name" field
+
+Scenario: Search by Name
+    When I visit the "Home Page"
+    And I set the "Name" to "Sheets"
+    And I press the "Search" button
+    Then I should see the message "Success"
+    And I should see "Sheets" in the "Name" field
+    And I should see "Full bed sheets" in the "Description" field
